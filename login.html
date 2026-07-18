@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Secure Access | Apex Horizon</title>
+    <style>
+        /* Theme Variables */
+        :root { 
+            --primary: #0a2540; --accent: #c5a059; --bg: #f8fafc; 
+            --text: #1e293b; --card: #ffffff; --border: #e2e8f0;
+            --input-bg: #f8fafc; --label: #475569;
+        }
+        [data-theme='dark'] { 
+            --primary: #38bdf8; --accent: #fbbf24; --bg: #0f172a; 
+            --text: #f1f5f9; --card: #1e293b; --border: #334155;
+            --input-bg: #1e293b; --label: #94a3b8;
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background: var(--bg); color: var(--text); margin: 0; padding: 0;
+            display: flex; flex-direction: column; min-height: 100vh; transition: 0.3s;
+        }
+
+        /* Theme Toggle Button */
+        #theme-toggle {
+            position: absolute; top: 1rem; right: 1rem; background: var(--card);
+            border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 20px;
+            cursor: pointer; color: var(--text); font-size: 0.75rem;
+        }
+
+        /* Branding Header */
+        header { text-align: center; padding: 2.5rem 1rem 1.5rem; }
+        .logo-placeholder { 
+            width: 60px; height: 60px; background: var(--primary); border-radius: 12px; 
+            margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center;
+            color: var(--accent); font-weight: bold; font-size: 1.5rem;
+        }
+        header h1 { font-size: 1.5rem; margin: 0; color: var(--primary); }
+        header p { font-size: 0.9rem; color: #64748b; margin-top: 0.5rem; }
+
+        /* Mobile Login Card */
+        .login-container { 
+            width: 90%; max-width: 380px; margin: 0 auto 2rem; background: var(--card); 
+            padding: 2rem; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .form-group { margin-bottom: 1.25rem; position: relative; }
+        label { display: block; margin-bottom: 0.6rem; font-size: 0.85rem; font-weight: 600; color: var(--label); }
+
+        input[type="text"], input[type="password"] { 
+            width: 100%; padding: 1rem; font-size: 16px; border: 1.5px solid var(--border); 
+            border-radius: 12px; box-sizing: border-box; background: var(--input-bg); color: var(--text);
+        }
+
+        #toggle-password { 
+            position: absolute; right: 12px; top: 40px; background: none; border: none; 
+            font-size: 0.8rem; color: var(--primary); font-weight: 600; cursor: pointer;
+        }
+
+        #login-btn { 
+            width: 100%; padding: 1rem; background: var(--primary); color: white; 
+            border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer;
+            margin-top: 0.5rem;
+        }
+
+        .security-badge { 
+            display: inline-flex; align-items: center; gap: 0.5rem; background: var(--border); 
+            padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.8rem; margin-bottom: 2rem;
+        }
+
+        #error-message, #success-message { padding: 0.8rem; border-radius: 10px; font-size: 0.85rem; margin: 1rem 0; display: none; text-align: center; }
+        #error-message { background: #fff1f2; color: #e11d48; }
+        #success-message { background: #f0fdf4; color: #16a34a; }
+
+        nav a { color: var(--primary); text-decoration: none; font-size: 0.85rem; display: block; padding: 0.5rem; font-weight: 500; text-align: center; }
+        .footer { margin-top: auto; padding: 2rem 1rem; text-align: center; font-size: 0.75rem; color: #94a3b8; }
+    </style>
+</head>
+<body id="login-page">
+
+    <button id="theme-toggle">🌓 Toggle Mode</button>
+
+    <header>
+        <div class="logo-placeholder">AH</div>
+        <h1>Apex Horizon</h1>
+        <p>Your premium digital banking partner.</p>
+    </header>
+
+    <main class="login-container">
+        <div style="text-align: center;"><div class="security-badge">🔒 Secure Encrypted Login</div></div>
+
+        <form id="login-form" novalidate>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required inputmode="email" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password">
+                <button type="button" id="toggle-password">Show</button>
+            </div>
+            <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem;">
+                <input type="checkbox" id="remember-me" style="width: 18px; height: 18px;">
+                <label for="remember-me" style="margin: 0; font-weight: normal;">Keep me signed in</label>
+            </div>
+            <button type="submit" id="login-btn">
+                <span id="loading-indicator" style="display:none;">Verifying...</span>
+                <span id="btn-text">Sign In</span>
+            </button>
+        </form>
+
+        <div id="error-message"></div>
+        <div id="success-message"></div>
+
+        <nav>
+            <a href="register.html">Create an Account</a>
+            <a href="forgot-password.html">Need Help Signing In?</a>
+        </nav>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 Apex Horizon Financial Services</p>
+    </footer>
+
+    <script>
+        // Theme Logic
+        const toggleBtn = document.getElementById('theme-toggle');
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        toggleBtn.addEventListener('click', () => {
+            let theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        });
+
+        // Form Logic
+        const loginForm = document.getElementById('login-form');
+        const loginBtn = document.getElementById('login-btn');
+        const btnText = document.getElementById('btn-text');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const togglePass = document.getElementById('toggle-password');
+        const passInput = document.getElementById('password');
+
+        togglePass.addEventListener('click', () => {
+            const isPassword = passInput.type === 'password';
+            passInput.type = isPassword ? 'text' : 'password';
+            togglePass.textContent = isPassword ? 'Hide' : 'Show';
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            loadingIndicator.style.display = 'inline';
+            btnText.style.display = 'none';
+            loginBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>

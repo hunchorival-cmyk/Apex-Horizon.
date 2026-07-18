@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Apex Mobile - Unified Client Terminal</title>
+    <!-- Tailwind CSS for rapid structural utility alignment inside components -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons for premium modern iconography matching PortalOne -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-base: #020617;
+            --bg-surface: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-sky: #0ea5e9;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --accent-amber: #f59e0b;
+            --border: #1e293b;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --transition: all 0.2s ease;
+        }
+
+        .light-mode {
+            --bg-base: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-card: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --accent-sky: #0284c7;
+            --accent-emerald: #059669;
+            --accent-rose: #dc2626;
+            --accent-amber: #d97706;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        /* Standalone Phone Chassis Shell Boundary */
+        .mobile-container {
+            width: 100%;
+            max-width: 430px;
+            background-color: var(--bg-surface);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding-bottom: 76px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.1);
+        }
+
+        /* Top Bar Profile Navigation */
+        .mobile-header {
+            padding: 20px 16px;
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .identity-block h1 {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .identity-block p {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-family: monospace;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Horizontal Carousel List for Multi-Account Metrics */
+        .swipe-account-deck {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 16px;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+        }
+        .swipe-account-deck::-webkit-scrollbar { display: none; }
+
+        .mobile-asset-card {
+            flex: 0 0 82%;
+            scroll-snap-align: center;
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-base) 100%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+        }
+
+        .card-value {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        /* Content Module Containers */
+        .mobile-view-module {
+            display: none;
+            padding: 0 16px 20px 16px;
+            animation: appSlideUp 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .mobile-view-module.active {
+            display: block;
+        }
+
+        .section-headline {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            letter-spacing: 0.3px;
+            margin-top: 8px;
+        }
+
+        .card-panel-block {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        /* Stacked Ledger Rows for Mobile Viewports */
+        .mobile-ledger-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .mobile-ledger-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+        }
+
+        .txn-meta-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            max-width: 70%;
+        }
+
+        .txn-title {
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .txn-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .txn-data-right {
+            text-align: right;
+        }
+
+        .txn-value {
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .txn-value.credit { color: var(--accent-emerald); }
+        .txn-value.debit { color: var(--accent-rose); }
+
+        /* Thumb-Optimized Bottom Floating Navigation Interface */
+        .bottom-nav-dock {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 430px;
+            height: 68px;
+            background-color: var(--bg-surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 200;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-dock-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 600;
+            width: 20%;
+            transition: var(--transition);
+        }
+
+        .nav-dock-btn.active {
+            color: var(--accent-sky);
+        }
+
+        .nav-dock-btn svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        /* Dynamic Form Structures */
+        .input-group-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .input-group-stack label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .app-input-field, select {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--bg-base);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .btn-primary-mobile {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--accent-sky);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        /* Native-Looking Toggle Buttons */
+        .setting-flex-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 22px;
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--bg-base); border-radius: 22px; transition: 0.2s;
+            border: 1px solid var(--border);
+        }
+        .toggle-slider:before {
+            position: absolute; content: ""; height: 16px; width: 16px; left: 2px; bottom: 2px;
+            background-color: white; border-radius: 50%; transition: 0.2s;
+        }
+        input:checked + .toggle-slider { background-color: var(--accent-sky); }
+        input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+        /* Support Thread Area */
+        .chat-scroller {
+            height: 240px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 10px;
+            background: var(--bg-base);
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+        }
+        .chat-bubble {
+            max-width: 85%; padding: 10px 12px; border-radius: var(--radius-md); font-size: 12px; line-height: 1.4;
+        }
+        .chat-in { background: var(--bg-card); color: var(--text-primary); align-self: flex-start; }
+        .chat-out { background: var(--accent-sky); color: white; align-self: flex-end; }
+
+        @keyframes appSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        
+        <!-- FIXED MOBILE HEADER AREA -->
+        <header class="mobile-header">
+            <div class="identity-block" onclick="switchMobileTab('profile')" style="cursor: pointer;">
+                <h1 id="mobGreeting">Hello, Alex</h1>
+                <p id="mobToken">Node: USR-4492 | Active</p>
+            </div>
+            <div class="header-actions">
+                <div class="btn-icon-circle" onclick="toggleMobileTheme()">🌓</div>
+                <div class="btn-icon-circle" onclick="exitMobileTerminal()" style="color: var(--accent-rose);">✕</div>
+            </div>
+        </header>
+
+        <!-- AUTO-PAY NOTICE NOTICE BANNER -->
+        <div id="noticeBanner" class="m-4 mb-2 bg-amber-500/10 border-l-4 border-amber-500 p-3 rounded-r-xl flex justify-between items-start text-xs text-amber-500">
+            <div class="flex space-x-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 mt-0.5 flex-shrink-0"></i>
+                <div>
+                    <h4 class="font-bold text-amber-400">Upcoming Auto-Pay Notice</h4>
+                    <p class="opacity-80 mt-0.5">Your loan payment of $350.00 is scheduled for external processing on July 24, 2026.</p>
+                </div>
+            </div>
+            <button onclick="document.getElementById('noticeBanner').remove()"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <!-- HORIZONTAL SWIPE MULTI-ACCOUNT DECK -->
+        <section class="swipe-account-deck" id="mobAccountDeck">
+            <div class="mobile-asset-card">
+                <span class="card-label">Liquidity checking account</span>
+                <span class="card-value" id="valChecking">$24,892.45</span>
+            </div>
+            <div class="mobile-asset-card">
+                <span class="card-label">Vault Reserve (Savings)</span>
+                <span class="card-value" style="color:var(--accent-emerald)">$8,500.00</span>
+            </div>
+            <div class="mobile-asset-card">
+                <span class="card-label">Asset Loan Balance Liability</span>
+                <span class="card-value" style="color:var(--accent-rose)">$4,210.00</span>
+            </div>
+        </section>
+
+        <!-- ======================= MOBILE VIEWPORTS DISPATCH ======================= -->
+
+        <!-- MODULE 1: MAIN ASSET VIEWPORT (HOME) -->
+        <div id="view-home" class="mobile-view-module active">
+            <h2 class="section-headline">Quick Actions</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;">
+                <button class="btn-primary-mobile" style="margin:0; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary);" onclick="switchMobileTab('remit')">💸 Send Cash</button>
+                <button class="btn-primary-mobile" style="margin:0; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary);" onclick="switchMobileTab('cards')">💳 Card Vault</button>
+            </div>
+
+            <h2 class="section-headline">Recent Movements</h2>
+            <div class="mobile-ledger-stack" id="mobQuickLedger">
+                <!-- Short history arrays rendered here -->
+            </div>
+        </div>
+
+        <!-- MODULE 2: RECONCILIATION LEDGER VIEWPORT (HISTORY) -->
+        <div id="view-history" class="mobile-view-module">
+            <h2 class="section-headline">Transaction History</h2>
+            <div style="display: flex; gap: 8px; margin-bottom: 14px;">
+                <input type="text" id="mobSearchKey" class="app-input-field" placeholder="Search transactions..." oninput="syncMobileLedgerGrid()">
+                <button class="btn-icon-circle" onclick="exportLedgerCSV()" title="CSV Export" style="border-radius:var(--radius-md); width:44px; height:44px;">📥</button>
+            </div>
+            <div class="mobile-ledger-stack" id="mobFullLedgerRail">
+                <!-- Filter rows output here -->
+            </div>
+        </div>
+
+        <!-- MODULE 3: CAPITAL REMITTANCE INTERFACE (PAY) -->
+        <div id="view-remit" class="mobile-view-module">
+            <div class="card-panel-block">
+                <h2 class="section-headline" style="color:var(--text-primary); margin-bottom:14px;">Transfer Framework</h2>
+                <form onsubmit="executeMobileRemittance(event)">
+                    <div class="input-group-stack">
+                        <label>Beneficiary Routing ID</label>
+                        <input type="text" id="mobTargetRoute" class="app-input-field" required placeholder="E.g. SAV-9921 or LN-8839">
+                    </div>
+                    <div class="input-group-stack">
+                        <label>Amount (USD)</label>
+                        <input type="number" id="mobTargetValue" class="app-input-field" min="1" step="any" required placeholder="0.00">
+                    </div>
+                    <div class="input-group-stack">
+                        <label>Statement Memo</label>
+                        <input type="text" id="mobTargetMemo" class="app-input-field" required placeholder="Tracking reference notice">
+                    </div>
+                    <button type="submit" class="btn-primary-mobile">Authorize Cash Transmission</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- MODULE 4: CARD PROVISIONING METER (CARDS) -->
+        <div id="view-cards" class="mobile-view-module">
+            <div class="card-panel-block" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color:white;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:32px;">
+                    <span style="font-size:11px; font-weight:700; letter-spacing:1px;">PRIMARY DEBIT</span>
+                    <span style="font-style:italic; font-weight:bold;">VISA</span>
+                </div>
+                <div style="font-family:monospace; font-size:18px; letter-spacing:2px; margin-bottom:16px;">•••• •••• •••• 4920</div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size:11px; text-transform:uppercase; color:rgba(255,255,255,0.8);" id="mobCardHolder">ALEX MORGAN</span>
+                    <span id="card-status-label" style="background: rgba(16, 185, 129, 0.3); padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: bold;">ACTIVE</span>
+                </div>
+            </div>
+
+            <div class="card-panel-block">
+                <h2 class="section-headline" style="color:var(--text-primary);">Security Parameters</h2>
+                <div class="setting-flex-row">
+                    <div>
+                        <div style="font-size:13px; font-weight:600;">Freeze Card Infrastructure</div>
+                        <div style="font-size:11px; color:var(--text-secondary);">Deactivate online authorization locks</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="card-freeze-toggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-flex-row">
+                    <div>
+                        <div style="font-size:13px; font-weight:600;">International Network Traffic</div>
+                        <div style="font-size:11px; color:var(--text-secondary);">Allow cross-border authorization routes</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 5: INVESTMENT DASHBOARD HUB (INVESTMENTS) -->
+        <div id="view-investments" class="mobile-view-module">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h2 class="section-headline" style="margin: 0;">Investment Portfolio</h2>
+                <button style="background: var(--accent-sky); color: white; border: none; padding: 6px 12px; border-radius: var(--radius-md); font-size: 11px; font-weight: 600; cursor: pointer;">+ Invest / Buy</button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                <div style="background: var(--bg-card); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                    <span style="font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Portfolio Value</span>
+                    <h3 style="margin: 4px 0; font-size: 18px; font-weight: 700;">$18,450.00</h3>
+                    <span style="font-size: 11px; color: var(--accent-emerald); font-weight: 600;">↑ +4.2% YTD</span>
+                </div>
+                <div style="background: var(--bg-card); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                    <span style="font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Total Return</span>
+                    <h3 style="margin: 4px 0; font-size: 18px; font-weight: 700; color: var(--accent-emerald);">+$2,140.50</h3>
+                    <span style="font-size: 11px; color: var(--text-secondary);">All-time growth</span>
+                </div>
+            </div>
+
+            <div class="card-panel-block" style="padding: 14px 12px;">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; border-bottom: 1px solid var(--border); padding-bottom: 6px;">
+                    <span>Asset Holding</span>
+                    <span style="text-align: right;">Value / Return</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border);">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600;">Global Equity Index</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Allocation: 75%</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 13px; font-weight: 700;">$13,837.50</div>
+                        <div style="font-size: 11px; color: var(--accent-emerald); font-weight: 600;">+5.1%</div>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0 0 0;">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600;">Fixed Term Cash Deposit</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Allocation: 25%</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 13px; font-weight: 700;">$4,612.50</div>
+                        <div style="font-size: 11px; color: var(--accent-emerald); font-weight: 600;">+1.5%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 6: SECURE SYSTEM HUB / CUSTOMER SERVICE (MORE) -->
+        <div id="view-more" class="mobile-view-module">
+            <div class="card-panel-block">
+                <h2 class="section-headline" style="color:var(--text-primary); border-none mb-2">Encrypted Tunnel Session</h2>
+                <p class="text-xs text-slate-400 mb-3">Every interaction within this terminal routes via a fully audited connection ensuring compliance rules remain unbroken.</p>
+                
+                <div class="chat-scroller" id="mobChatBox">
+                    <div class="chat-bubble chat-in">Secure PortalOne terminal link active. How can we verify transaction records or service tickets today?</div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="mobChatInput" class="app-input-field" placeholder="Send secure packet string...">
+                    <button class="btn-primary-mobile" style="margin:0; width:70px;" onclick="sendMobileSupportMessage()">Post</button>
+                </div>
+            </div>
+
+            <!-- FAQ Component -->
+            <div class="card-panel-block space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Self-Service Matrix</h3>
+                <div class="p-2.5 bg-slate-900/40 rounded-lg border border-slate-800">
+                    <h4 class="text-xs font-semibold text-slate-200">ACH Settlement Timeline?</h4>
+                    <p class="text-[11px] text-slate-400 mt-1">Standard transfers finalize parameter conditions within 1 to 2 business days.</p>
+                </div>
+                <div class="p-2.5 bg-slate-900/40 rounded-lg border border-slate-800">
+                    <h4 class="text-xs font-semibold text-slate-200">Where are multi-factor keys?</h4>
+                    <p class="text-[11px] text-slate-400 mt-1">Security rules parameters remain hosted directly under your Profile Viewport.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 7: SECURE PROFILE MANAGEMENT ENGINE (PROFILE) -->
+        <div id="view-profile" class="mobile-view-module">
+            <!-- User Avatar & Identity Card -->
+            <div class="card-panel-block text-center" style="background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-base) 100%);">
+                <div class="w-20 h-20 bg-sky-600 rounded-full mx-auto mb-3 flex items-center justify-center border-4 border-slate-700/50 shadow-inner overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=256&q=80" alt="Avatar" class="w-full h-full object-cover">
+                </div>
+                <h2 id="profFullName" class="text-lg font-bold mb-1">Alex Morgan</h2>
+                <p id="profIdTag" class="text-xs font-mono text-slate-400">CID-4492</p>
+                <div class="mt-2 text-[11px] bg-emerald-500/10 text-emerald-400 px-2 py-1 rounded inline-block font-semibold">Premium Member</div>
+            </div>
+
+            <!-- Core Demographics Form Panel -->
+            <h2 class="section-headline">Account Particulars</h2>
+            <div class="card-panel-block">
+                <form id="mobile-profile-sync-form" onsubmit="saveMobileProfileUpdates(event)" style="display: flex; flex-direction: column; gap: 12px;">
+                    <div class="input-group-stack">
+                        <label>Username</label>
+                        <input type="text" id="profUsernameInput" class="app-input-field" value="alex_morgan">
+                    </div>
+                    <div class="input-group-stack">
+                        <label>Email Endpoint</label>
+                        <input type="email" id="profEmailInput" class="app-input-field" value="alex.morgan@example.com">
+                    </div>
+                    <div class="input-group-stack">
+                        <label>Phone Line</label>
+                        <input type="tel" id="profPhoneInput" class="app-input-field" value="+1 (555) 234-5678">
+                    </div>
+                    <div class="input-group-stack">
+                        <label>Residential Address</label>
+                        <input type="text" id="profAddressInput" class="app-input-field" value="San Francisco, CA">
+                    </div>
+                    <button type="submit" class="btn-primary-mobile" style="margin-top: 4px;">Save Profile Changes</button>
+                </form>
+            </div>
+
+            <!-- Financial Relation Anchor Nodes -->
+            <h2 class="section-headline">System Standing & Assets</h2>
+            <div class="card-panel-block" style="display: flex; flex-direction: column; gap: 14px;">
+                <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                    <span style="color: var(--text-secondary);">Account Type</span>
+                    <span id="profAccType" style="font-weight: 600; text-transform: uppercase;">Premium Tier</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                    <span style="color: var(--text-secondary);">System Registry Status</span>
+                    <span id="profAccStatus" style="font-weight: 600; color: var(--accent-emerald);">Active Ledger Lock</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                    <span style="color: var(--text-secondary);">Member Enrollment Date</span>
+                    <span id="profMemberSince" style="font-weight: 600;">Since 2024</span>
+                </div>
+            </div>
+
+            <!-- Global Notification Flags -->
+            <h2 class="section-headline">Communication Matrices</h2>
+            <div class="card-panel-block">
+                <div class="setting-flex-row" style="padding-top: 0;">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600;">SMS Realtime Alerts</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Push clearing summaries via mobile network</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked id="profNotifSMS">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-flex-row" style="border: none; padding-bottom: 0;">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600;">Email Statement Digests</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Monthly signed ledger summaries</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked id="profNotifEmail">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Administrative Actions Engine -->
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px;">
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-primary-mobile" style="margin: 0; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); font-size: 12px;" onclick="alert('Cryptographic key rotation requested.')">🔑 Change Password</button>
+                    <button class="btn-primary-mobile" style="margin: 0; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); font-size: 12px;" onclick="alert('Opening hardware security matrix settings...')">🛡️ Security Settings</button>
+                </div>
+                <button class="btn-primary-mobile" onclick="switchMobileTab('home')">↩ Back to Dashboard</button>
+            </div>
+        </div>
+
+        <!-- ERGONOMIC BOTTOM FLOATING NAVIGATION BAR -->
+        <nav class="bottom-nav-dock">
+            <button class="nav-dock-btn active" id="btn-nav-home" onclick="switchMobileTab('home')">
+                <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                Home
+            </button>
+            <button class="nav-dock-btn" id="btn-nav-history" onclick="switchMobileTab('history')">
+                <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Ledger
+            </button>
+            <button class="nav-dock-btn" id="btn-nav-remit" onclick="switchMobileTab('remit')">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 12l-4-4-4 4m4-4v8"/></svg>
+                Transfer
+            </button>
+            <button class="nav-dock-btn" id="btn-nav-investments" onclick="switchMobileTab('investments')">
+                <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+                Invest
+            </button>
+            <button class="nav-dock-btn" id="btn-nav-more" onclick="switchMobileTab('more')">
+                <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                Support
+            </button>
+            <button class="nav-dock-btn" id="btn-nav-profile" onclick="switchMobileTab('profile')">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Profile
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- CENTRALIZED MOCK STATE ENGINE WORKER -->
+    <script>
+        // Integrated central database object logic to replace missing structural external files
+        let BankDatabase = {
+            users: {
+                "USR-4492": {
+                    name: "Alex Morgan",
+                    username: "alex_morgan",
+                    email: "alex.morgan@example.com",
+                    phone: "+1 (555) 234-5678",
+                    address: "San Francisco, CA",
+                    balances: { checking: 24892.45 },
+                    ledger: [
+                        { id: "TXN-9012", date: "July 18, 2026", desc: "Cloud Storage Premium", channel: "Infrastructure", amount: 14.99, type: "debit" },
+                        { id: "TXN-4820", date: "July 15, 2026", desc: "Inbound ACH Payroll", channel: "Income", amount: 3450.00, type: "credit" },
+                        { id: "TXN-1130", date: "July 12, 2026", desc: "Brokerage Div Inflow", channel: "Investment", amount: 125.40, type: "credit" }
+                    ]
+                }
+            }
+        };
+
+        const activeUser = "USR-4492";
+
+        function toggleMobileTheme() {
+            document.body.classList.toggle('light-mode');
+        }
+
+        // Thumb-Friendly Tab Switching Logic Engine
+        function switchMobileTab(targetViewId) {
+            document.querySelectorAll('.mobile-view-module').forEach(m => m.classList.remove('active'));
+            document.querySelectorAll('.nav-dock-btn').forEach(b => b.classList.remove('active'));
+
+            const viewNode = document.getElementById('view-' + targetViewId);
+            const btnNode = document.getElementById('btn-nav-' + targetViewId);
+            
+            if(viewNode) viewNode.classList.add('active');
+            if(btnNode) btnNode.classList.add('active');
+
+            // Hide horizontal account card deck on space-heavy panels
+            const deck = document.getElementById('mobAccountDeck');
+            if (['profile', 'investments', 'cards', 'more'].includes(targetViewId)) {
+                deck.style.display = 'none';
+            } else {
+                deck.style.display = 'flex';
+            }
+        }
+
+        function syncMobileInterfaceState() {
+            const profile = BankDatabase.users[activeUser];
+            document.getElementById('valChecking').innerText = `$${profile.balances.checking.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+
+            // Populate View-Home Quick Ledger List
+            const quickLedger = document.getElementById('mobQuickLedger');
+            quickLedger.innerHTML = "";
+            
+            profile.ledger.slice(0, 3).forEach(txn => {
+                const prefix = txn.type === 'credit' ? '+' : '-';
+                quickLedger.innerHTML += `
+                    <div class="mobile-ledger-row">
+                        <div class="txn-meta-left">
+                            <span class="txn-title">${txn.desc}</span>
+                            <span class="txn-sub">${txn.date}</span>
+                        </div>
+                        <div class="txn-data-right">
+                            <span class="txn-value ${txn.type}">${prefix}$${txn.amount.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            syncMobileLedgerGrid();
+        }
+
+        function saveMobileProfileUpdates(e) {
+            e.preventDefault();
+            const profile = BankDatabase.users[activeUser];
+            profile.username = document.getElementById('profUsernameInput').value;
+            profile.email = document.getElementById('profEmailInput').value;
+            profile.phone = document.getElementById('profPhoneInput').value;
+            profile.address = document.getElementById('profAddressInput').value;
+
+            document.getElementById('profFullName').innerText = profile.username;
+            alert("Profile changes successfully synchronized across core global ledger states.");
+        }
+
+        function syncMobileLedgerGrid() {
+            const profile = BankDatabase.users[activeUser];
+            const query = document.getElementById('mobSearchKey').value.trim().toLowerCase();
+            const fullContainer = document.getElementById('mobFullLedgerRail');
+
+            if(!fullContainer) return;
+            fullContainer.innerHTML = "";
+
+            const matches = profile.ledger.filter(txn => txn.desc.toLowerCase().includes(query));
+
+            if(matches.length === 0) {
+                fullContainer.innerHTML = `<div class="text-center text-xs p-8 text-slate-400">No records fit your filter parameters.</div>`;
+                return;
+            }
+
+            matches.forEach(txn => {
+                const prefix = txn.type === 'credit' ? '+' : '-';
+                fullContainer.innerHTML += `
+                    <div class="mobile-ledger-row">
+                        <div class="txn-meta-left">
+                            <span class="txn-title">${txn.desc}</span>
+                            <span class="txn-sub">${txn.date} • ${txn.channel}</span>
+                        </div>
+                        <div class="txn-data-right">
+                            <span class="txn-value ${txn.type}">${prefix}$${txn.amount.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function executeMobileRemittance(e) {
+            e.preventDefault();
+            const dest = document.getElementById('mobTargetRoute').value.trim();
+            const val = parseFloat(document.getElementById('mobTargetValue').value);
+            const memo = document.getElementById('mobTargetMemo').value.trim();
+            const profile = BankDatabase.users[activeUser];
+
+            if(val > profile.balances.checking) {
+                alert("Intercept Exception: Requested transfer bounds exceed current checking assets.");
+                return;
+            }
+
+            profile.balances.checking -= val;
+            profile.ledger.unshift({
+                id: "TXN-" + Math.floor(100000 + Math.random() * 900000),
+                date: "July 18, 2026",
+                desc: memo || "Mobile App Remittance Outward",
+                channel: `To: ${dest}`,
+                amount: val,
+                type: "debit"
+            });
+
+            syncMobileInterfaceState();
+            
+            document.getElementById('mobTargetRoute').value = "";
+            document.getElementById('mobTargetValue').value = "";
+            document.getElementById('mobTargetMemo').value = "";
+
+            alert("Transmission Confirmed: Liquidity packet dispatched.");
+            switchMobileTab('home');
+        }
+
+        function exportLedgerCSV() {
+            const items = BankDatabase.users[activeUser].ledger;
+            let csvContent = "data:text/csv;charset=utf-8,Date,Detail,Route,Amount,Type\n";
+            items.forEach(i => { csvContent += `"${i.date}","${i.desc}","${i.channel}","${i.amount}","${i.type}"\n`; });
+            
+            const uri = encodeURI(csvContent);
+            const anchor = document.createElement("a");
+            anchor.setAttribute("href", uri);
+            anchor.setAttribute("download", `Ledger_Mobile_Report.csv`);
+            document.body.appendChild(anchor);
+            anchor.click();
+            document.body.removeChild(anchor);
+        }
+
+        function sendMobileSupportMessage() {
+            const inputNode = document.getElementById('mobChatInput');
+            const txt = inputNode.value.trim();
+            if(!txt) return;
+
+            const targetBox = document.getElementById('mobChatBox');
+            targetBox.innerHTML += `<div class="chat-bubble chat-out">${txt}</div>`;
+            inputNode.value = "";
+
+            setTimeout(() => {
+                targetBox.innerHTML += `<div class="chat-bubble chat-in">Processing verification packet indices down active registers...</div>`;
+                targetBox.scrollTop = targetBox.scrollHeight;
+            }, 800);
+        }
+
+        function exitMobileTerminal() {
+            alert("Secure Disconnect Hook Fired. Session data cache flushed.");
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            syncMobileInterfaceState();
+
+            const freezeToggle = document.getElementById("card-freeze-toggle");
+            const statusLabel = document.getElementById("card-status-label");
+
+            if(freezeToggle && statusLabel) {
+                freezeToggle.addEventListener("change", (e) => {
+                    const isFrozen = e.target.checked;
+                    statusLabel.textContent = isFrozen ? "FROZEN" : "ACTIVE";
+                    statusLabel.style.background = isFrozen ? "var(--accent-rose)" : "rgba(16, 185, 129, 0.3)";
+                    statusLabel.style.color = isFrozen ? "#ffffff" : "inherit";
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Open Account | Apex Horizon</title>
+    <style>
+        :root { --primary: #0a2540; --accent: #c5a059; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; --border: #e2e8f0; --success: #16a34a; --error: #e11d48; }
+        [data-theme='dark'] { --primary: #38bdf8; --accent: #fbbf24; --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --border: #334155; }
+
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; transition: 0.3s; }
+        .header { text-align: center; margin-bottom: 2rem; }
+        .logo-placeholder { width: 50px; height: 50px; background: var(--primary); color: var(--accent); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; border-radius: 10px; font-weight: bold; }
+
+        .signup-card { max-width: 450px; margin: 0 auto; background: var(--card); padding: 2rem; border-radius: 20px; border: 1px solid var(--border); }
+        .step { display: none; }
+        .step.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .form-group { margin-bottom: 1rem; position: relative; }
+        label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text); }
+        input, select { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); box-sizing: border-box; }
+        
+        .btn-group { display: flex; gap: 10px; margin-top: 1.5rem; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-primary { background: var(--primary); color: white; }
+        
+        .progress-bar { height: 4px; background: var(--border); margin-bottom: 2rem; border-radius: 2px; }
+        #progress-fill { height: 100%; background: var(--primary); width: 25%; transition: 0.3s; }
+        #theme-toggle { position: absolute; top: 20px; right: 20px; background: var(--card); border: 1px solid var(--border); padding: 8px; border-radius: 20px; cursor: pointer; }
+        .req-list { font-size: 0.75rem; color: #64748b; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <button id="theme-toggle">🌓</button>
+
+    <div class="header">
+        <div class="logo-placeholder">AH</div>
+        <h1>Apex Horizon</h1>
+        <p>Premium Banking Registration</p>
+    </div>
+
+    <div class="signup-card">
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+
+        <form id="signup-form">
+            <!-- Step 1: Personal -->
+            <div id="step-1" class="step active">
+                <h3>Personal Information</h3>
+                <div class="form-group"><label>First Name *</label><input type="text" id="fname" required></div>
+                <div class="form-group"><label>Middle Name</label><input type="text" id="mname"></div>
+                <div class="form-group"><label>Last Name *</label><input type="text" id="lname" required></div>
+                <div class="form-group"><label>Date of Birth</label><input type="date" id="dob" required></div>
+                <button type="button" class="btn-primary" onclick="nextStep(2)">Next</button>
+            </div>
+
+            <!-- Step 2: Account -->
+            <div id="step-2" class="step">
+                <h3>Account Setup</h3>
+                <div class="form-group"><label>Username</label><input type="text" id="username" required></div>
+                <div class="form-group"><label>Password</label><input type="password" id="password" required>
+                    <div class="req-list">Min 8 chars, 1 uppercase, 1 number, 1 special character.</div>
+                </div>
+                <div class="form-group"><label>Account Type</label>
+                    <select id="acc-type"><option>Checking Account</option><option>Savings Account</option><option>Business Account</option></select>
+                </div>
+                <div class="btn-group">
+                    <button type="button" onclick="nextStep(1)">Back</button>
+                    <button type="button" class="btn-primary" onclick="nextStep(3)">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Security & Verify -->
+            <div id="step-3" class="step">
+                <h3>Security & Verification</h3>
+                <div class="form-group"><label>Security Question</label>
+                    <select id="sec-q"><option>First Pet Name?</option><option>Mother's Maiden Name?</option></select>
+                </div>
+                <div class="form-group"><input type="text" id="sec-a" placeholder="Answer" required></div>
+                <div class="form-group"><label>Identity Verification (Optional)</label>
+                    <select id="id-type"><option>Passport</option><option>Driver's License</option></select>
+                </div>
+                <input type="text" id="id-num" placeholder="ID Number">
+                <div class="btn-group">
+                    <button type="button" onclick="nextStep(2)">Back</button>
+                    <button type="button" class="btn-primary" onclick="nextStep(4)">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Review -->
+            <div id="step-4" class="step">
+                <h3>Review & Agree</h3>
+                <p style="font-size: 0.85rem;">Please review your details before submitting.</p>
+                <div class="form-group"><input type="checkbox" id="terms" required> I agree to the Terms of Service & Privacy Policy.</div>
+                <button type="submit" id="submit-btn" class="btn-primary">Create Account</button>
+                <button type="button" style="background:none; margin-top:10px;" onclick="nextStep(3)">Back</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+        document.getElementById('theme-toggle').onclick = () => {
+            const m = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', m); localStorage.setItem('theme', m);
+        };
+
+        function nextStep(step) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-' + step).classList.add('active');
+            document.getElementById('progress-fill').style.width = (step * 25) + '%';
+        }
+
+        document.getElementById('signup-form').onsubmit = (e) => {
+            e.preventDefault();
+            alert('Processing registration via database.js...');
+        };
+    </script>
+</body>
+</html>

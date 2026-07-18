@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Admin Portal | Apex Horizon</title>
+    <style>
+        :root { --primary: #0a2540; --bg: #f8fafc; --text: #1e293b; --card: #ffffff; --border: #e2e8f0; --accent: #c5a059; --success: #16a34a; --error: #e11d48; }
+        [data-theme='dark'] { --primary: #38bdf8; --bg: #0f172a; --text: #f1f5f9; --card: #1e293b; --border: #334155; }
+
+        body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; transition: 0.3s; }
+        
+        /* Layout */
+        .top-nav { background: var(--card); padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .container { padding: 1rem; }
+        
+        /* Modern Enhancements */
+        .search-bar { width: 100%; padding: 0.8rem; margin-bottom: 1rem; border-radius: 8px; border: 1px solid var(--border); box-sizing: border-box; }
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+        .btn-action { padding: 0.6rem; border-radius: 6px; border: none; background: var(--primary); color: white; cursor: pointer; font-size: 0.8rem; }
+        
+        /* Modals & Toast */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; }
+        .modal-content { background: var(--card); padding: 2rem; border-radius: 12px; width: 90%; max-width: 400px; }
+        #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 10px 20px; background: #333; color: white; border-radius: 20px; display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <strong>Apex Admin</strong>
+        <button id="theme-toggle">🌓</button>
+    </div>
+
+    <div class="container">
+        <input type="text" class="search-bar" placeholder="Search Users, Transactions, Logs..." id="global-search">
+
+        <div class="action-grid">
+            <button class="btn-action" onclick="UI.openModal('fund-modal')">Fund Account</button>
+            <button class="btn-action" onclick="UI.openModal('notify-modal')">Announce</button>
+        </div>
+
+        <div id="stats-section" class="card">
+            <h3>System Overview</h3>
+            <div id="stats-display">Loading...</div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="fund-modal" class="modal">
+        <div class="modal-content">
+            <h3>Credit Account</h3>
+            <input type="text" id="target-uid" placeholder="User ID" class="search-bar">
+            <input type="number" id="target-amt" placeholder="Amount" class="search-bar">
+            <button class="btn-action" onclick="AdminEngine.submitFund()">Confirm</button>
+            <button onclick="UI.closeModal('fund-modal')">Close</button>
+        </div>
+    </div>
+
+    <div id="toast">Action Processed</div>
+
+    <script>
+        // Integration with database.js logic
+        const UI = {
+            openModal: (id) => document.getElementById(id).style.display = 'flex',
+            closeModal: (id) => document.getElementById(id).style.display = 'none',
+            showToast: (msg) => {
+                const t = document.getElementById('toast');
+                t.textContent = msg; t.style.display = 'block';
+                setTimeout(() => t.style.display = 'none', 3000);
+            }
+        };
+
+        const AdminEngine = {
+            submitFund: () => {
+                const uid = document.getElementById('target-uid').value;
+                const amt = document.getElementById('target-amt').value;
+                // Hook to database.js
+                console.log('Funding', uid, amt);
+                UI.closeModal('fund-modal');
+                UI.showToast('Account Funded Successfully');
+            }
+        };
+
+        // Theme Logic
+        document.getElementById('theme-toggle').onclick = () => {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            localStorage.setItem('theme', isDark ? 'light' : 'dark');
+        };
+    </script>
+</body>
+</html>
